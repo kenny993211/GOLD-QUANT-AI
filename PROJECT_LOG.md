@@ -50,3 +50,13 @@
 - Do not change the V0.5 entry logic or loosen the 20% limit yet. Next diagnostic: inspect Strategy Tester Journal for `EQUITY DRAWDOWN LIMIT reached` and `DAILY LOSS LIMIT reached`, plus the full report's equity graph / trade history. Also verify that the one displayed trade is the only closed trade and check whether an open position remained.
 - Current source review does not prove the circuit breaker is defective. The report/Journal evidence is needed before changing the code.
 
+### V0.7 — GOLD-only diagnostic build (2026-12-18)
+- New source: `GOLD_QUANT_AI_V2_TRADER_v0.7_GOLD_ONLY_DEBUG.mq5`.
+- Based on V0.6; preserves GOLD.c# lock, M5 EMA/RSI/ATR entry conditions, risk sizing, 20% peak-equity circuit breaker, daily loss limit, consecutive-loss limit, and position/trade caps.
+- Adds tick count to the final diagnostic summary.
+- Adds once-per-server-day blocker logs for environment restrictions, equity lock, daily loss limit, daily close-time window, trading disabled, consecutive-loss cap, daily entry cap, open-position cap, and spread cap.
+- Expands equity circuit-breaker output to include drawdown %, peak/current equity, balance, EA floating P/L, and today's EA closed P/L.
+- GitHub commit: `b11fe41177bcd5492e9c59ebbeb6e49499afd635`.
+- Status: source uploaded; NOT compiled by MetaEditor in this environment. User must compile with F7 and report exact errors/warnings before backtesting.
+- Test protocol: use the same GOLD.c# M5 date range/deposit/model/spread as V0.6; set `InpEnableTrading=true`. After the test, inspect Journal for `DAILY BLOCK DIAG`, `EQUITY DRAWDOWN LIMIT reached`, `DAILY LOSS LIMIT reached`, and final `DIAGNOSTIC SUMMARY`. Do not change strategy parameters until the blocker is identified.
+
