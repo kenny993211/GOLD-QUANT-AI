@@ -125,3 +125,12 @@
 - Trend EMA200 and ADX14 filters remain enabled by default; this hotfix does not remove them.
 - GitHub update commit: 5dc5ef8295ee4983e16aed26a66e41acb8836c21.
 - Status: source uploaded, NOT compiled or backtested. Compile with F7, then inspect Journal for absence of `EQUITY DRAWDOWN LIMIT reached`; confirm subsequent qualifying signals can enter. Daily loss limit and 3 consecutive losses remain active.
+
+
+### Baseline locked from user uploads (2026-12-18)
+- User identified `GOLD_1000usdbackup.mq5` as the most profitable EA source and requested it be the new optimization baseline. Treat this file as the source of truth; do not base future strategy changes on V0.6/V0.6.1 unless explicitly requested.
+- Source: `GOLD_1000usdbackup.mq5`, blob SHA `ec2f648f355b71a61e8ad76b57fb5bb7f02a5b8c`. Header identifies it as v0.50 / GOLD-only M5 EMA9/EMA21 + RSI14 + ATR14. Inputs include risk USD 20, daily loss limit USD 40, max 1 open position, max 20 new trades/day, spread cap 33 points, SL ATR x1.5, RR 2.0. Symbol hard lock GOLD.c#.
+- Latest user test report: `stocklog.html`, blob SHA `7eb0ac444903583bee75653e80d82f46d7e4234d`. Strategy Tester XMGlobal-MT5 2 Build 6411; GOLD.c#; M5; 2026-08-01 to 2026-12-16; initial deposit USD 100; 100% history quality.
+- Report metrics: net profit +USD 882.44; gross profit 6,647.12; gross loss -5,764.68; profit factor 1.15; expected payoff +1.44; total trades 612; win rate 35.95% (220 wins / 392 losses); max balance DD USD 275.82 (57.13%); max equity DD USD 286.09 (36.89%); largest win +40.38; largest loss -21.66; average win +30.21; average loss -14.71; max consecutive losses 17 (-221.69).
+- Important: despite the filename `GOLD_1000usdbackup`, the attached Stocklog report states initial deposit USD 100, not USD 1,000. Confirm test capital before interpreting risk sizing.
+- This is the selected performance baseline, not evidence of low risk: profit factor is modest and drawdown / losing streak are high. Future versions should preserve the entry logic initially and make risk/safety changes separately so performance impact can be measured.
