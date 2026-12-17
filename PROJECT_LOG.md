@@ -83,3 +83,15 @@
 - GitHub commit: 11c8dbc2039472111c66260e209a03692662161e.
 - Status: uploaded, NOT compiled in MetaEditor. Must compile with F7 before backtesting.
 - Test: same GOLD.c# M5 dates/model/spread/deposit and inputs as V0.8. Confirm that the Journal shows the equity pause on a loss day and `EQUITY DAILY RESET` on the next server day, after which fresh signals may open trades.
+
+
+### V1.0 — $20 planned per-trade risk, 2-loss daily pause, 3 entries/day (2026-12-18)
+- New source: `GOLD_QUANT_AI_V1.0_GOLD_ONLY_2LOSS_3TRADES.mq5`.
+- Based on V0.9; retains GOLD.c# symbol lock, EMA/RSI/ATR entry logic, $20 risk sizing with hard estimated-SL-risk check, max 1 open position, spread guard, demo-only guard, and 23:45 server-time close window.
+- Daily entry cap reduced from 20 to 3.
+- Consecutive losing exit-deal limit reduced from 3 to 2; when two losing exit deals occur on the same server day, new entries are blocked until the next server day. Daily history window resets the counter on the next server day.
+- Removed the prior 20% daily equity drawdown circuit breaker and the separate $40 daily loss guard, because the requested primary stop is two consecutive losses. This means the EA no longer has an aggregate daily-dollar loss stop; the two-loss rule is the daily pause mechanism.
+- The $20 risk is the estimated loss at the SL when calculating volume. Actual realized loss can exceed $20 because of slippage, gaps, commissions, or execution conditions; this cannot be guaranteed as an absolute cap.
+- GitHub commit: 64b7222cd5fd272e4e768430b1300c54d9d767df.
+- Status: source uploaded; NOT compiled in MetaEditor. Must compile with F7 and backtest on GOLD.c# M5 before further conclusions.
+- Test: confirm no more than 3 entries per server day; after 2 losing exits on a day, no further entries until next server day; on next day it resumes if other guards permit.
