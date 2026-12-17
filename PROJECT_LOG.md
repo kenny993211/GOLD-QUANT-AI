@@ -40,3 +40,13 @@
 1. User compiles the latest V0.6 file in MetaEditor (F7).
 2. Record exact Errors/Warnings.
 3. If compile succeeds, run a like-for-like V0.5 vs V0.6 Strategy Tester comparison and record the full report metrics.
+
+### V0.6 — first reported backtest anomaly (2026-12-18)
+- User reported a very short run with only 1 trade on `GOLD.c#` M5 over 2026-08-01 to 2026-12-16, initial deposit $100, and final balance about $98.95 (net result about -$1.05).
+- The displayed report was described in-chat as showing maximum equity drawdown around 20.01%. The exact raw report/export and Strategy Tester Journal have not yet been independently inspected; treat these figures as user-visible report readings, not a verified diagnosis.
+- Source inspection confirms the 20% protection is calculated from the highest account equity observed since EA initialization, including floating/unrealized profit: `(peakEquity-currentEquity)/peakEquity*100`. It is account-wide, while the close routine targets this EA's own symbol/magic positions.
+- Important implication: a 20.01% peak-to-current equity drawdown can coexist with a small final realized loss if the open position previously accumulated substantial floating profit and then retraced. This is a plausible explanation, not yet confirmed.
+- When the threshold is reached, the EA sets `equityProtectionTriggered=true`, attempts to close its own positions, and blocks further entries until EA restart. This can explain why the test appears to stop after one trade.
+- Do not change the V0.5 entry logic or loosen the 20% limit yet. Next diagnostic: inspect Strategy Tester Journal for `EQUITY DRAWDOWN LIMIT reached` and `DAILY LOSS LIMIT reached`, plus the full report's equity graph / trade history. Also verify that the one displayed trade is the only closed trade and check whether an open position remained.
+- Current source review does not prove the circuit breaker is defective. The report/Journal evidence is needed before changing the code.
+
