@@ -141,3 +141,17 @@
 - Risk settings: maximum planned loss per trade USD 20 (existing risk-sizing control), daily realized + floating loss stop USD 20 (close EA positions and block further entries), maximum 3 entries per day, and pause new entries for the rest of the day after 2 consecutive losing closing deals.
 - Entry logic and indicators were intentionally left unchanged to isolate risk-control effects.
 - This is a source-level change only. Compile in MetaEditor and backtest on the same symbol, period, deposit, spread, and modelling settings before comparing performance. Not yet validated by MT5.
+
+
+### RISK TEST v2 — $20 per trade / $40 daily / 90-minute cooldown (2026-12-18)
+- New independent source: `GOLD_1000usdbackup_RISK_TEST_v2.mq5`.
+- Based on RISK TEST v1; baseline `GOLD_1000usdbackup.mq5` and v1 are unchanged.
+- Risk controls:
+  - Planned stop-loss risk per new trade remains capped at USD 20 by the existing risk-based lot sizing and hard estimated-SL-risk check. Actual realized loss can exceed USD 20 due to slippage, gaps, commissions, or execution.
+  - Daily closed + EA floating P/L stop is USD 40. At or below -USD 40, EA closes its own positions and blocks further entries for the remainder of the server day.
+  - After the latest completed losing trade, new entries are paused for 90 minutes. A later non-losing completed trade clears the cooldown; a loss just before midnight continues to apply across midnight while its 90-minute period remains.
+  - Maximum 3 new entries per server day.
+  - Removed the two-consecutive-loss pause completely.
+- EMA/RSI/ATR entry logic, GOLD.c# symbol lock, one-open-position limit, spread guard, demo-only guard, and no-forced-minimum-lot behavior are unchanged.
+- GitHub create commit: a03f80f1103f96be6d4df1155d92ab837f171479.
+- Status: source uploaded; NOT compiled or backtested in MetaEditor. User must compile with F7 and then run a like-for-like Strategy Tester comparison.
