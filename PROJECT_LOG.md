@@ -71,3 +71,15 @@
 - User's V0.7 Journal confirms a 20.01% peak-equity drawdown trigger followed by repeated `code=1` equity-protection lock messages; post-close balance was about $98.95.
 - Status: uploaded to GitHub; NOT compiled by MetaEditor here. User must compile with F7 before testing.
 - Test protocol: same GOLD.c# M5 date range, $100 deposit, modeling mode, spread, and inputs as V0.7. Compare the new equity-protection trigger line and final report. Do not alter other risk inputs for this comparison.
+
+
+### V0.9 — daily equity drawdown pause/resume (2026-12-18)
+- New source: `GOLD_QUANT_AI_V2_TRADER_v0.9_GOLD_ONLY_DAILY_DD.mq5`.
+- Based on V0.8; preserves the EMA/RSI/ATR entry rules, GOLD.c# lock, $20 risk input, daily closed+floating loss limit, consecutive-loss limit, max positions, spread guard, and no-forced-minimum-lot rule.
+- Equity protection now uses the equity captured at the start of the current XM server day. If intraday equity falls by the configured 20%, the EA closes its own positions and pauses new entries for the remainder of that server day.
+- At the next server-day rollover, it records the then-current equity as the new daily baseline, clears the daily equity pause, and re-arms the 20% daily protection. It does not reset on each tick or immediately after a loss.
+- Important risk note: this is a DAILY loss circuit breaker, not a lifetime drawdown cap. Repeated losses across multiple days can still reduce the account materially; demo testing is required before any live use.
+- The user previously tested $2 risk and confirmed it did not work because the calculated volume fell below the broker minimum lot. Therefore V0.9 keeps the existing $20 risk input rather than changing it to an unusable $2 setting.
+- GitHub commit: 11c8dbc2039472111c66260e209a03692662161e.
+- Status: uploaded, NOT compiled in MetaEditor. Must compile with F7 before backtesting.
+- Test: same GOLD.c# M5 dates/model/spread/deposit and inputs as V0.8. Confirm that the Journal shows the equity pause on a loss day and `EQUITY DAILY RESET` on the next server day, after which fresh signals may open trades.
