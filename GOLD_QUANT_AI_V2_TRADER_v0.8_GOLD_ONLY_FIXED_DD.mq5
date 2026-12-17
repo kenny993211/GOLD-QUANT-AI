@@ -109,7 +109,7 @@ int OnInit()
       return INIT_FAILED;
    }
 
-   peakEquity = AccountInfoDouble(ACCOUNT_EQUITY);
+   initialEquity = AccountInfoDouble(ACCOUNT_EQUITY);
    equityProtectionTriggered = false;
    warnedConsecutiveLosses = false;
 
@@ -159,16 +159,15 @@ void OnTick()
 
    // Fixed-baseline circuit breaker: compare current equity with equity captured at EA initialization.
    double currentEquity = AccountInfoDouble(ACCOUNT_EQUITY);
-   if(currentEquity > peakEquity)
-      peakEquity = currentEquity;
-   if(!equityProtectionTriggered && InpMaxEquityDrawdownPct > 0.0 && peakEquity > 0.0)
+   // Floating profits do not raise the reference point, so profit retracements alone cannot trigger protection.
+   if(!equityProtectionTriggered && InpMaxEquityDrawdownPct > 0.0 && initialEquity > 0.0)
    {
-      double equityDD = (peakEquity - currentEquity) / peakEquity * 100.0;
+      double equityDD = (initialEquity - currentEquity) / initialEquity * 100.0;
       if(equityDD >= InpMaxEquityDrawdownPct)
       {
          equityProtectionTriggered = true;
          Print("EQUITY DRAWDOWN LIMIT reached: dd=", DoubleToString(equityDD, 2),
-               "% peakEquity=", DoubleToString(peakEquity, 2),
+               "% initialEquity=", DoubleToString(initialEquity, 2),
                " currentEquity=", DoubleToString(currentEquity, 2),
                " balance=", DoubleToString(AccountInfoDouble(ACCOUNT_BALANCE), 2),
                " floatingEA=", DoubleToString(GetOwnFloatingPL(), 2),
@@ -445,7 +444,7 @@ void EvaluateAndTrade()
    if(buySignal)
       sent = trade.Buy(lots, TradeSymbol, 0.0, sl, tp, "GQAI v0.8 GOLD BUY");
    else
-      sent = trade.Sell(lots, TradeSymbol, 0.0, sl, tp, "GQAI v0.6 GOLD SELL");
+      sent = trade.Sell(lots, TradeSymbol, 0.0, sl, tp, "GQAI v0.8 GOLD SELL");
 
    uint retcode = trade.ResultRetcode();
    if(!sent || (retcode != TRADE_RETCODE_DONE &&
