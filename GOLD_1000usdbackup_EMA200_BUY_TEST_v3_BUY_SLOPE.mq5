@@ -4,7 +4,7 @@
 //| Rebuilt from the project handover; review/compile in MetaEditor.   |
 //+------------------------------------------------------------------+
 #property strict
-#property version   "0.52"
+#property version   "0.53"
 #property description "Test v3: BUY requires price above rising EMA200; SELL unchanged; USD15 risk, RR 1:1.7, CSV export"
 
 #include <Trade/Trade.mqh>
