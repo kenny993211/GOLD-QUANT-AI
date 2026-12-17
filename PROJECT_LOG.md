@@ -227,3 +227,13 @@
 - Important report mismatch: uploaded `stockv3.html` identifies the tested EA as `GOLD_1000usdbackup_RISK_TEST_v2`, inputs risk USD 20 and RR 2.0, and reports 291 trades with net +USD 418.95 and PF 1.14. It is not a matching report for the V3 EA (USD 15 risk, RR 1.7, EMA200 BUY slope filter), so its drawdown and other summary metrics must NOT be attributed to V3.
 - CSV file contains no column header; verify whether it was appended from an existing Common Files file or exported from a clean V3 run. Before accepting the result, confirm the Strategy Tester report is for `GOLD_1000usdbackup_EMA200_BUY_TEST_v3_BUY_SLOPE`, risk USD 15, RR 1.7, same dates/model/spread/deposit as V2, and that the V3 CSV was cleared before rerun.
 - Current conclusion: V3 is not better than V2 on the available CSV figures. Keep the exact V2 backup as the best validated candidate; do not promote V3. V3 has not been independently compiled or rerun by the assistant.
+
+
+## 2026-12-18 — V4 BUY diagnostic-only build
+- Created `GOLD_1000usdbackup_EMA200_BUY_TEST_v4_DIAGNOSTIC.mq5` as an independent file derived from V3; V2, V3, and the V2 backup were not modified.
+- V4 does not change the BUY entry conditions, SELL entry conditions, risk sizing, SL/TP, daily loss limit, spread guard, max positions, or trade limits. It only adds a separate diagnostic CSV for every bullish EMA9/EMA21 cross candidate, including candidates rejected by BUY filters.
+- Diagnostic output: `Common\\Files\\GQAI_BUY_SIGNAL_DIAGNOSTIC_V4.csv`. Fields include signal candle OHLC/time, EMA9/EMA21, RSI14, ATR14, EMA200, EMA200 five bars earlier, EMA200 slope, close-to-EMA200 distance, and pass/fail flags for RSI, price above EMA200, rising EMA200, and final BUY acceptance.
+- V4's closed-trade CSV is separately named `Common\\Files\\GQAI_EMA200_BUY_TEST_V4.csv`, so it does not append to the V3 trade CSV.
+- SELL logic remains unchanged from V3. The only purpose is to collect evidence about BUY signal candidates before deciding what to change.
+- GitHub file SHA: `1d9d060885d696c7efea54cb5d2bca2ac3aa8684`; creation commit: `075bada69acb93c4221f4b6c1838d21d4d959ffb`.
+- Source uploaded and re-fetched for verification. Not compiled or backtested by assistant; user must compile with MetaEditor and run Strategy Tester.
