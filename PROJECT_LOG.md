@@ -155,3 +155,10 @@
 - EMA/RSI/ATR entry logic, GOLD.c# symbol lock, one-open-position limit, spread guard, demo-only guard, and no-forced-minimum-lot behavior are unchanged.
 - GitHub create commit: a03f80f1103f96be6d4df1155d92ab837f171479.
 - Status: source uploaded; NOT compiled or backtested in MetaEditor. User must compile with F7 and then run a like-for-like Strategy Tester comparison.
+
+## 2026-12-18 — RISK TEST v2 adjustment: daily loss cap disabled
+- Updated `GOLD_1000usdbackup_RISK_TEST_v2.mq5`.
+- Removed the daily maximum loss limit entirely; no daily loss-based forced close or entry lock.
+- Retained USD 20 planned stop-loss risk per trade, 90-minute cooldown after a losing close, and maximum 3 new entries per broker day.
+- Removed the obsolete daily-loss input and its initialization validation.
+- Entry strategy unchanged. Compile and backtest in MT5 still required; no compile/backtest has been run here.
