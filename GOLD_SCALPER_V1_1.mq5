@@ -556,3 +556,29 @@ void LogCsv(string eventName,double support,double price,string details)
    FileClose(h);
 }
 //+------------------------------------------------------------------+
+
+
+//+------------------------------------------------------------------+
+// Export each closing deal to the EA's Common\Files CSV.
+void OnTradeTransaction(const MqlTradeTransaction &trans,
+                        const MqlTradeRequest &request,
+                        const MqlTradeResult &result)
+{
+   if(trans.type != TRADE_TRANSACTION_DEAL_ADD || trans.deal == 0) return;
+   if(!HistoryDealSelect(trans.deal)) return;
+   ulong d=trans.deal;
+   if(HistoryDealGetString(d,DEAL_SYMBOL)!=ALLOWED_SYMBOL ||
+      (long)HistoryDealGetInteger(d,DEAL_MAGIC)!=InpMagicNumber) return;
+   ENUM_DEAL_ENTRY e=(ENUM_DEAL_ENTRY)HistoryDealGetInteger(d,DEAL_ENTRY);
+   if(e!=DEAL_ENTRY_OUT && e!=DEAL_ENTRY_OUT_BY && e!=DEAL_ENTRY_INOUT) return;
+
+   double net=HistoryDealGetDouble(d,DEAL_PROFIT)+
+              HistoryDealGetDouble(d,DEAL_SWAP)+
+              HistoryDealGetDouble(d,DEAL_COMMISSION)+
+              HistoryDealGetDouble(d,DEAL_FEE);
+   LogCsv("CLOSE",0.0,HistoryDealGetDouble(d,DEAL_PRICE),
+          "position="+(string)HistoryDealGetInteger(d,DEAL_POSITION_ID)+
+          ";netUSD="+DoubleToString(net,2)+
+          ";reason="+EnumToString((ENUM_DEAL_REASON)HistoryDealGetInteger(d,DEAL_REASON)));
+   Print("SCALPER CSV exported closing deal. NetUSD=",DoubleToString(net,2));
+}
