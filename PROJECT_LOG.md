@@ -60,3 +60,14 @@
 - Status: source uploaded; NOT compiled by MetaEditor in this environment. User must compile with F7 and report exact errors/warnings before backtesting.
 - Test protocol: use the same GOLD.c# M5 date range/deposit/model/spread as V0.6; set `InpEnableTrading=true`. After the test, inspect Journal for `DAILY BLOCK DIAG`, `EQUITY DRAWDOWN LIMIT reached`, `DAILY LOSS LIMIT reached`, and final `DIAGNOSTIC SUMMARY`. Do not change strategy parameters until the blocker is identified.
 
+
+
+### V0.8 — fixed initial-equity drawdown baseline (2026-12-18)
+- New source: `GOLD_QUANT_AI_V2_TRADER_v0.8_GOLD_ONLY_FIXED_DD.mq5`.
+- Based on V0.7 diagnostics; preserves GOLD.c# lock, M5 EMA/RSI/ATR entry logic, risk-based sizing, daily loss limit, consecutive-loss limit, daily close-time, and trade/position caps.
+- Changes equity drawdown reference from the highest floating account equity observed during the run to the account equity captured at EA initialization.
+- With a $100 starting equity and a 20% setting, the circuit breaker now triggers when current account equity falls to $80 or below; a temporary floating-profit peak will no longer raise the drawdown reference and cause a profit retracement to lock entries.
+- Protection still closes this EA's own GOLD.c# positions and latches entries for the remainder of the EA run once the fixed-baseline threshold is reached.
+- User's V0.7 Journal confirms a 20.01% peak-equity drawdown trigger followed by repeated `code=1` equity-protection lock messages; post-close balance was about $98.95.
+- Status: uploaded to GitHub; NOT compiled by MetaEditor here. User must compile with F7 before testing.
+- Test protocol: same GOLD.c# M5 date range, $100 deposit, modeling mode, spread, and inputs as V0.7. Compare the new equity-protection trigger line and final report. Do not alter other risk inputs for this comparison.
