@@ -1,11 +1,11 @@
 //+------------------------------------------------------------------+
-//| GOLD_1000usdbackup_RISK_TEST_v1.mq5                      |
+//| GOLD_1000usdbackup_RISK_TEST_v2.mq5                      |
 //| XM GOLD# - risk-first rule-based EA                               |
 //| Rebuilt from the project handover; review/compile in MetaEditor.   |
 //+------------------------------------------------------------------+
 #property strict
 #property version   "1.10"
-#property description "Risk test v2: $20 per-trade risk, $40 daily loss, 90-minute loss cooldown, max 3 entries/day"
+#property description "Risk test v2: $20 per-trade risk, no daily loss cap, 90-minute loss cooldown, max 3 entries/day"
 
 #include <Trade/Trade.mqh>
 CTrade trade;
@@ -18,7 +18,7 @@ input bool   InpEnableTrading       = false;   // Must be enabled manually
 input bool   InpDemoOnly            = true;
 input long   InpMagicNumber          = 20261217;
 input double InpRiskPerTradeUSD      = 20.0;
-input double InpDailyLossLimitUSD    = 40.0;
+// Daily loss limit intentionally disabled; no daily USD loss cap.
 input double InpMinLots              = 0.01;   // Broker minimum; risk cap takes priority
 input double InpMaxLots              = 0.04;
 input int    InpMaxSpreadPoints      = 33;
@@ -82,7 +82,7 @@ int OnInit()
       return INIT_FAILED;
    }
 
-   if(InpRiskPerTradeUSD <= 0 || InpDailyLossLimitUSD <= 0 ||
+   if(InpRiskPerTradeUSD <= 0 ||
       InpLossCooldownMinutes < 0 || InpMaxNewTradesPerDay <= 0 ||
       InpMaxSpreadPoints <= 0 || InpMinLots <= 0 ||
       InpMaxLots < InpMinLots || InpRewardRisk < InpMinimumRewardRisk)
@@ -114,7 +114,7 @@ int OnInit()
          " SymbolTradeMode=", (int)SymbolInfoInteger(TradeSymbol, SYMBOL_TRADE_MODE),
          " SpreadLimitPoints=", InpMaxSpreadPoints,
          " RiskUSD=", DoubleToString(InpRiskPerTradeUSD, 2),
-         " DailyLossLimitUSD=", DoubleToString(InpDailyLossLimitUSD, 2),
+         " DailyLossLimit=DISABLED",
          " LossCooldownMinutes=", InpLossCooldownMinutes,
          " MaxEntriesPerDay=", InpMaxNewTradesPerDay);
    return INIT_SUCCEEDED;
@@ -144,16 +144,6 @@ void OnTick()
 
    if(!TradingEnvironmentAllowed())
       return;
-
-   // Daily loss protection is checked on every tick, not only on new bars.
-   double dailyPL = GetTodayClosedPL() + GetOwnFloatingPL();
-   if(dailyPL <= -InpDailyLossLimitUSD)
-   {
-      Print("DAILY LOSS LIMIT reached: ", DoubleToString(dailyPL, 2),
-            " USD. Closing EA positions and blocking entries.");
-      CloseOwnPositions();
-      return;
-   }
 
    if(IsDailyCloseTime())
    {
@@ -510,9 +500,7 @@ int GetTodayEntryCount()
 }
 
 //+------------------------------------------------------------------+
-// Count consecutive losing closing deals for this EA today.
-// The EA allows only one open position at a time, so each closing
-// deal represents the result of the most recent completed trade.
+// Legacy diagnostic helper; not used by entry controls.
 int GetTodayConsecutiveLosses()
 {
    if(!HistorySelect(TodayStart(), TimeCurrent()))
