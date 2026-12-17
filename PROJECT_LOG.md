@@ -172,3 +172,13 @@
 - No entry conditions, risk settings, trade limits, or order execution logic intentionally changed.
 - GitHub create commit: `1a7c98574b7ac34b9490b84b4c3e86225ec9a762`.
 - Status: source uploaded; NOT compiled or backtested here. User must compile with F7 and run the same Strategy Tester date range/settings. After the test, retrieve `GQAI_BUY_DIAGNOSTIC.csv` from the MT5 shared Common Files folder and upload it in chat. The CSV should be much smaller than the full Journal.
+
+
+## 2026-12-18 — RISK TEST v3 BUY filter experiment
+- New independent source: `GOLD_1000usdbackup_RISK_TEST_v3_BUY_FILTER.mq5`, created from RISK TEST v2. The baseline, v2, and diagnostic source are unchanged.
+- BUY-only changes: minimum BUY RSI raised from 50 to 55 (upper bound remains 70); require completed-bar EMA9 minus EMA21 to be at least 0.30 price units after the EMA bullish crossover.
+- SELL conditions remain unchanged (EMA9/EMA21 bearish cross and RSI 30–50).
+- All v2 risk/execution controls remain unchanged: planned risk USD 20, 90-minute cooldown after a losing close, max 3 entries per day, max 1 open position, GOLD.c# symbol lock, spread guard, demo-only guard, and no daily loss cap.
+- Motivation: September matched trade/indicator analysis showed BUY winners had a higher average EMA gap (0.362) than BUY losers (0.253). A retrospective September-only filter (EMA gap >0.30 and RSI >=55) retained 12 of 38 BUY trades and yielded +USD 99.09 versus the unfiltered BUY result of -USD 150.91. This is in-sample exploratory evidence only; it is not proof of out-of-sample profitability and may overfit September.
+- The 0.30 threshold is expressed in GOLD price units, not points or pips. The filter is applied only to the current completed candle's EMA gap.
+- Status: source uploaded, NOT compiled or backtested here. User must compile with F7, then compare v2 and v3 using identical Strategy Tester settings and dates. Record trade count, net profit, PF, expected payoff, and drawdown; inspect all months, not September alone.
