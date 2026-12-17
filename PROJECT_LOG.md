@@ -214,3 +214,16 @@
 - CSV output is separated from V2: V3 writes to `Common\\Files\\GQAI_EMA200_BUY_TEST_V3.csv`; V2 continues to use `GQAI_EMA200_BUY_TEST_V2.csv`.
 - GitHub backup commit: `46ed2e6c06e2a4957d128865c17f0880e1c18ebd`; V3 commit: `e9b2735cc8f9496d0f8b3d3c8411354fc67613f3`.
 - Status: files uploaded and source-level replacement checks passed. Neither V2 nor V3 has been compiled or backtested by the assistant. Compile V3 with F7 first; if clean, run the exact same Strategy Tester settings/date range/deposit/model/spread as V2. Compare V2 vs V3 trade count, net profit, PF, expected payoff, max equity DD, and BUY-only results. Keep V2 backup as the rollback version; do not overwrite it.
+
+
+## 2026-12-18 — V3 CSV received; HTML report mismatch identified
+- User uploaded `GQAI_EMA200_BUY_TEST_V3.csv` and `stockv3.html` to the repository.
+- CSV parsed as 584 closing-deal rows (no header row present in the uploaded file). Date range runs from 2026-08-03 through 2026-12-15.
+- CSV aggregate: net +USD 1,064.58; gross profit USD 4,831.30; gross loss -USD 3,766.72; PF 1.283; 249 positive / 334 negative / 1 zero-net rows; win rate 42.64% when excluding zero-net rows from numerator but using all rows as denominator; average net +USD 1.82 per row.
+- BUY: 149 rows, net -USD 70.58, gross profit USD 1,010.64, gross loss -USD 1,081.22, PF 0.935, 51 wins / 98 losses, win rate 34.23%.
+- SELL: 435 rows, net +USD 1,135.16, PF 1.423, 198 wins / 236 losses, win rate 45.52%.
+- Monthly BUY net: Aug +USD 180.64 (48 rows); Sep -USD 177.40 (25); Oct -USD 35.57 (32); Nov -USD 71.13 (28); Dec +USD 32.88 (16).
+- Compared with the earlier V2 CSV analysis (619 rows, net +USD 1,188.12, PF 1.299; BUY 191 rows, net -USD 38.36), V3 CSV has 42 fewer BUY rows but BUY net is worse by USD 32.22; total net is lower by USD 123.54 and PF lower by 0.016. This does not support the hypothesis that the EMA200 slope filter improved BUY performance.
+- Important report mismatch: uploaded `stockv3.html` identifies the tested EA as `GOLD_1000usdbackup_RISK_TEST_v2`, inputs risk USD 20 and RR 2.0, and reports 291 trades with net +USD 418.95 and PF 1.14. It is not a matching report for the V3 EA (USD 15 risk, RR 1.7, EMA200 BUY slope filter), so its drawdown and other summary metrics must NOT be attributed to V3.
+- CSV file contains no column header; verify whether it was appended from an existing Common Files file or exported from a clean V3 run. Before accepting the result, confirm the Strategy Tester report is for `GOLD_1000usdbackup_EMA200_BUY_TEST_v3_BUY_SLOPE`, risk USD 15, RR 1.7, same dates/model/spread/deposit as V2, and that the V3 CSV was cleared before rerun.
+- Current conclusion: V3 is not better than V2 on the available CSV figures. Keep the exact V2 backup as the best validated candidate; do not promote V3. V3 has not been independently compiled or rerun by the assistant.
