@@ -162,3 +162,13 @@
 - Retained USD 20 planned stop-loss risk per trade, 90-minute cooldown after a losing close, and maximum 3 new entries per broker day.
 - Removed the obsolete daily-loss input and its initialization validation.
 - Entry strategy unchanged. Compile and backtest in MT5 still required; no compile/backtest has been run here.
+
+
+## 2026-12-18 — Diagnostic CSV build for September BUY investigation
+- New independent source: `GOLD_1000usdbackup_DIAG_v1.mq5`, copied from RISK TEST v2. Existing v2 and the selected baseline are unchanged.
+- Adds a CSV export to MT5 shared `Common\\Files` named `GQAI_BUY_DIAGNOSTIC.csv`.
+- Writes one row for every completed-bar EMA9/EMA21 crossover reached by the existing evaluation path, including cross direction, whether the existing RSI band accepts the BUY/SELL signal, previous two closes, EMA values on bars 2 and 1, RSI14, ATR14, and spread.
+- Captures EMA crossovers even when RSI rejects the signal, which helps distinguish weak BUY crosses from RSI-filtered crosses.
+- No entry conditions, risk settings, trade limits, or order execution logic intentionally changed.
+- GitHub create commit: `1a7c98574b7ac34b9490b84b4c3e86225ec9a762`.
+- Status: source uploaded; NOT compiled or backtested here. User must compile with F7 and run the same Strategy Tester date range/settings. After the test, retrieve `GQAI_BUY_DIAGNOSTIC.csv` from the MT5 shared Common Files folder and upload it in chat. The CSV should be much smaller than the full Journal.
