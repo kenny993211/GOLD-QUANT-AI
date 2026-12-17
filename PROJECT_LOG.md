@@ -134,3 +134,10 @@
 - Report metrics: net profit +USD 882.44; gross profit 6,647.12; gross loss -5,764.68; profit factor 1.15; expected payoff +1.44; total trades 612; win rate 35.95% (220 wins / 392 losses); max balance DD USD 275.82 (57.13%); max equity DD USD 286.09 (36.89%); largest win +40.38; largest loss -21.66; average win +30.21; average loss -14.71; max consecutive losses 17 (-221.69).
 - Important: despite the filename `GOLD_1000usdbackup`, the attached Stocklog report states initial deposit USD 100, not USD 1,000. Confirm test capital before interpreting risk sizing.
 - This is the selected performance baseline, not evidence of low risk: profit factor is modest and drawdown / losing streak are high. Future versions should preserve the entry logic initially and make risk/safety changes separately so performance impact can be measured.
+
+
+## 2026-12-18 — Risk test v1
+- Created `GOLD_1000usdbackup_RISK_TEST_v1.mq5` as a separate test copy; the baseline file was not overwritten.
+- Risk settings: maximum planned loss per trade USD 20 (existing risk-sizing control), daily realized + floating loss stop USD 20 (close EA positions and block further entries), maximum 3 entries per day, and pause new entries for the rest of the day after 2 consecutive losing closing deals.
+- Entry logic and indicators were intentionally left unchanged to isolate risk-control effects.
+- This is a source-level change only. Compile in MetaEditor and backtest on the same symbol, period, deposit, spread, and modelling settings before comparing performance. Not yet validated by MT5.
