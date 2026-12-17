@@ -116,3 +116,12 @@
 - Both filters are separately switchable in Inputs to support controlled ablation tests. Defaults: trend filter ON, EMA period 200, ADX filter ON, ADX period 14, minimum ADX 18.
 - Diagnostic bar output now includes EMA200, ADX, and filter pass/fail values. Entry comments identify V0.6.1.
 - This is an experiment, not a proven improvement. The new build has NOT been compiled in MetaEditor and has NOT been backtested. Compile with F7 first, then compare with V0.6 using identical symbol, date range, deposit, modeling mode, spread, and unchanged risk settings. Record trade count as well as PF/net profit/drawdown to detect over-filtering.
+
+
+### V0.6.1 hotfix — prevent premature first-loss lock (2026-12-18)
+- User reported V0.6.1 stopped opening new trades after the first losing trade, matching the earlier V0.6 equity-lock symptom.
+- Inspection: V0.6.1 inherited the peak-equity circuit breaker, default 20%. On a USD 100 account with USD 20 planned risk, a normal stop-out or intratrade equity retracement can reach the threshold and latch the EA until restart. This can prevent subsequent entries even though the daily loss guard and 3-loss pause have not been reached.
+- Hotfix: set `InpMaxEquityDrawdownPct=0.0` by default, which disables only the peak-equity latch. Keep the existing daily closed+floating loss limit (USD 40 default), consecutive-loss pause (3), max 1 position, and all entry filters intact. User can re-enable the equity circuit breaker manually if desired, but it is not suitable at a 20% threshold with USD 20 risk on USD 100 starting equity.
+- Trend EMA200 and ADX14 filters remain enabled by default; this hotfix does not remove them.
+- GitHub update commit: 5dc5ef8295ee4983e16aed26a66e41acb8836c21.
+- Status: source uploaded, NOT compiled or backtested. Compile with F7, then inspect Journal for absence of `EQUITY DRAWDOWN LIMIT reached`; confirm subsequent qualifying signals can enter. Daily loss limit and 3 consecutive losses remain active.
