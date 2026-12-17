@@ -461,7 +461,12 @@ void EvaluateAndTrade()
                                trend[1], trend[6], signalClose,
                                buyRsiPass, buyAboveEma200,
                                buyTrendRising, buySignal);
-   // V6 experiment: allow SELL only when EMA200 is falling across the\n   // last five completed M5 bars. All original SELL conditions remain.\n   bool sellTrendFalling = (trend[1] < trend[6]);\n   bool sellSignal = (fast[2] >= slow[2] && fast[1] < slow[1] &&\n                      rsi[1] >= InpSellRSIMin && rsi[1] <= InpSellRSIMax &&\n                      sellTrendFalling);
+   // V6 experiment: allow SELL only when EMA200 is falling across the
+   // last five completed M5 bars. All original SELL conditions remain.
+   bool sellTrendFalling = (trend[1] < trend[6]);
+   bool sellSignal = (fast[2] >= slow[2] && fast[1] < slow[1] &&
+                      rsi[1] >= InpSellRSIMin && rsi[1] <= InpSellRSIMax &&
+                      sellTrendFalling);
 
    if(buySignal) diagnosticBuySignals++;
    if(sellSignal) diagnosticSellSignals++;
