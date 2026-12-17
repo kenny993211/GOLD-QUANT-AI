@@ -191,3 +191,15 @@
 - Original risk, daily loss limit, lot sizing, spread guard, daily entry count, SL/TP and close-time logic are unchanged.
 - Original baseline file was not modified.
 - This is an isolated hypothesis test only; not compiled or backtested by the assistant. Compare on identical MT5 tester settings before accepting or discarding it.
+
+
+## EMA200 BUY-only test v2 — CSV + USD 15 risk + RR 1:1.7 (2026-12-18)
+- New independent source: `GOLD_1000usdbackup_EMA200_BUY_TEST_v2_CSV_RR17_SL15.mq5`, copied from EMA200 BUY-only test v1. V1 and the original baseline remain unchanged.
+- Keeps the v1 strategy filter: BUY requires the completed signal candle close above EMA200; SELL logic is unchanged.
+- Planned maximum stop-loss risk per trade reduced from USD 20 to USD 15 through the existing risk-based lot sizing and hard estimated-SL-risk check. Actual realized loss can still exceed USD 15 due to slippage, gaps, commissions, or execution.
+- Reward/risk changed from 1:2.0 to 1:1.7. ATR14 x 1.5 stop-distance logic remains unchanged.
+- Daily loss limit remains USD 40; other trade-count, spread, symbol, position, and close-time settings remain as in v1.
+- Adds automatic CSV export for each closing deal to the MT5 shared folder: `Common\\Files\\GQAI_EMA200_BUY_TEST_V2.csv`. The CSV includes entry/exit timestamps, symbol, magic number, position ID, side, volume, entry/exit prices, profit, swap, commission, fee, net result, and close reason.
+- CSV is written when a closing deal is received. Partial closes are recorded as separate closing-deal rows.
+- GitHub create commit: `3aa717753e83a2b5901b845df2a8a9bf46c1a8c9`.
+- Status: source uploaded; NOT compiled or backtested by the assistant. User must compile with F7 first, then run a like-for-like Strategy Tester test. After the test, retrieve the CSV from the MT5 shared Common Files folder and upload it for trade-level analysis.
