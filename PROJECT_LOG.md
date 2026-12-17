@@ -182,3 +182,12 @@
 - Motivation: September matched trade/indicator analysis showed BUY winners had a higher average EMA gap (0.362) than BUY losers (0.253). A retrospective September-only filter (EMA gap >0.30 and RSI >=55) retained 12 of 38 BUY trades and yielded +USD 99.09 versus the unfiltered BUY result of -USD 150.91. This is in-sample exploratory evidence only; it is not proof of out-of-sample profitability and may overfit September.
 - The 0.30 threshold is expressed in GOLD price units, not points or pips. The filter is applied only to the current completed candle's EMA gap.
 - Status: source uploaded, NOT compiled or backtested here. User must compile with F7, then compare v2 and v3 using identical Strategy Tester settings and dates. Record trade count, net profit, PF, expected payoff, and drawdown; inspect all months, not September alone.
+
+
+## EMA200 BUY-only test v1 — 2026-12-18
+- Created `GOLD_1000usdbackup_EMA200_BUY_TEST_v1.mq5` from the original `GOLD_1000usdbackup.mq5` (base blob SHA: `ec2f648f355b71a61e8ad76b57fb5bb7f02a5b8c`).
+- Single strategy change: BUY entries additionally require the completed signal candle close to be above EMA200.
+- SELL entry logic is unchanged.
+- Original risk, daily loss limit, lot sizing, spread guard, daily entry count, SL/TP and close-time logic are unchanged.
+- Original baseline file was not modified.
+- This is an isolated hypothesis test only; not compiled or backtested by the assistant. Compare on identical MT5 tester settings before accepting or discarding it.
