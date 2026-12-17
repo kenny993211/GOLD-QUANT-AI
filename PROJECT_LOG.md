@@ -106,3 +106,13 @@
 - Main cause is negative strategy expectancy, not a demonstrated failure of the daily entry cap: 13 losses vs 4 wins, PF 0.56, expectancy -USD 5.42/trade. The fixed USD 20 risk is 20% of the initial USD 100 balance; repeated losses rapidly erode equity. The report's largest realized loss USD 20.04 slightly exceeds the nominal USD 20 estimate because actual stop execution can differ from the calculated entry-to-SL risk (fill/slippage/price movement).
 - Source `GOLD_QUANT_AI_V1.0_GOLD_ONLY_2LOSS_3TRADES.mq5` SHA `4534cdff6018207f63977cfa33713c663c46ccbc`. Risk sizing uses `OrderCalcProfit` at the planned entry and SL and rounds volume down; it does not guarantee a hard realized-loss cap. Consecutive-loss logic counts losing exit deals, not grouped position outcomes; partial exits may distort the count.
 - Next work: do not tune entry indicators blindly. First decide whether two losses should carry across server-day boundaries (current code resets daily), then test a conservative account-level daily stop / equity survival rule and inspect strategy expectancy before another version. Do not use this V1.0 for live trading.
+
+
+### V0.6.1 — trend EMA + ADX filter experiment (2026-12-18)
+- New independent source: `GOLD_QUANT_AI_V2_TRADER_v0.6.1_GOLD_ONLY_TREND_ADX.mq5`; original V0.6 file is unchanged.
+- Preserves V0.6 EMA9/EMA21 crossover, RSI14 entry bands, ATR14 stop distance (1.5x), reward/risk 2.0, risk sizing, daily loss limit, max positions, consecutive-loss pause, peak-equity protection, spread guard, and GOLD.c# symbol lock.
+- Adds optional closed-bar trend confirmation: BUY only when the last completed candle closes above EMA200; SELL only when it closes below EMA200. Default enabled.
+- Adds optional ADX(14) strength filter: only accept signals when ADX main line on the last completed candle is at least 18.0. Default enabled.
+- Both filters are separately switchable in Inputs to support controlled ablation tests. Defaults: trend filter ON, EMA period 200, ADX filter ON, ADX period 14, minimum ADX 18.
+- Diagnostic bar output now includes EMA200, ADX, and filter pass/fail values. Entry comments identify V0.6.1.
+- This is an experiment, not a proven improvement. The new build has NOT been compiled in MetaEditor and has NOT been backtested. Compile with F7 first, then compare with V0.6 using identical symbol, date range, deposit, modeling mode, spread, and unchanged risk settings. Record trade count as well as PF/net profit/drawdown to detect over-filtering.
