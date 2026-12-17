@@ -136,6 +136,101 @@ void OnDeinit(const int reason)
 }
 
 //+------------------------------------------------------------------+
+//+------------------------------------------------------------------+
+//| CSV export: one row for each closing deal in shared Common\Files |
+//+------------------------------------------------------------------+
+void InitializeTradeCsv()
+{
+   int handle = FileOpen(CSV_FILE_NAME, FILE_READ|FILE_WRITE|FILE_CSV|FILE_COMMON, ',');
+   if(handle == INVALID_HANDLE)
+   {
+      Print("CSV INIT FAILED: ", CSV_FILE_NAME, " error=", GetLastError());
+      return;
+   }
+   if(FileSize(handle) == 0)
+      FileWrite(handle, "entry_time", "exit_time", "symbol", "magic", "position_id",
+                "side", "volume", "entry_price", "exit_price", "profit_usd",
+                "swap_usd", "commission_usd", "fee_usd", "net_usd", "close_reason");
+   FileFlush(handle);
+   FileClose(handle);
+   Print("CSV EXPORT READY: Common\\Files\\", CSV_FILE_NAME);
+}
+
+//+------------------------------------------------------------------+
+void OnTradeTransaction(const MqlTradeTransaction &trans,
+                        const MqlTradeRequest &request,
+                        const MqlTradeResult &result)
+{
+   if(trans.type != TRADE_TRANSACTION_DEAL_ADD || trans.deal == 0)
+      return;
+   if(!HistoryDealSelect(trans.deal))
+      return;
+
+   ulong deal = trans.deal;
+   if(HistoryDealGetString(deal, DEAL_SYMBOL) != TradeSymbol ||
+      (long)HistoryDealGetInteger(deal, DEAL_MAGIC) != InpMagicNumber)
+      return;
+
+   ENUM_DEAL_ENTRY entryType = (ENUM_DEAL_ENTRY)HistoryDealGetInteger(deal, DEAL_ENTRY);
+   if(entryType != DEAL_ENTRY_OUT && entryType != DEAL_ENTRY_OUT_BY &&
+      entryType != DEAL_ENTRY_INOUT)
+      return;
+
+   ulong positionId = (ulong)HistoryDealGetInteger(deal, DEAL_POSITION_ID);
+   datetime exitTime = (datetime)HistoryDealGetInteger(deal, DEAL_TIME);
+   double exitPrice = HistoryDealGetDouble(deal, DEAL_PRICE);
+   double volume = HistoryDealGetDouble(deal, DEAL_VOLUME);
+   double profit = HistoryDealGetDouble(deal, DEAL_PROFIT);
+   double swap = HistoryDealGetDouble(deal, DEAL_SWAP);
+   double commission = HistoryDealGetDouble(deal, DEAL_COMMISSION);
+   double fee = HistoryDealGetDouble(deal, DEAL_FEE);
+   ENUM_DEAL_REASON reason = (ENUM_DEAL_REASON)HistoryDealGetInteger(deal, DEAL_REASON);
+
+   datetime entryTime = 0;
+   double entryPrice = 0.0;
+   ENUM_DEAL_TYPE entryDealType = DEAL_TYPE_BUY;
+   if(HistorySelectByPosition(positionId))
+   {
+      for(int i = 0; i < HistoryDealsTotal(); i++)
+      {
+         ulong d = HistoryDealGetTicket(i);
+         if(d == 0) continue;
+         if((ENUM_DEAL_ENTRY)HistoryDealGetInteger(d, DEAL_ENTRY) == DEAL_ENTRY_IN)
+         {
+            entryTime = (datetime)HistoryDealGetInteger(d, DEAL_TIME);
+            entryPrice = HistoryDealGetDouble(d, DEAL_PRICE);
+            entryDealType = (ENUM_DEAL_TYPE)HistoryDealGetInteger(d, DEAL_TYPE);
+            break;
+         }
+      }
+   }
+
+   int handle = FileOpen(CSV_FILE_NAME, FILE_READ|FILE_WRITE|FILE_CSV|FILE_COMMON, ',');
+   if(handle == INVALID_HANDLE)
+   {
+      Print("CSV WRITE FAILED: error=", GetLastError());
+      return;
+   }
+   FileSeek(handle, 0, SEEK_END);
+   FileWrite(handle,
+             TimeToString(entryTime, TIME_DATE|TIME_SECONDS),
+             TimeToString(exitTime, TIME_DATE|TIME_SECONDS),
+             TradeSymbol, InpMagicNumber, positionId,
+             (entryDealType == DEAL_TYPE_BUY ? "BUY" : "SELL"),
+             DoubleToString(volume, 3),
+             DoubleToString(entryPrice, (int)SymbolInfoInteger(TradeSymbol, SYMBOL_DIGITS)),
+             DoubleToString(exitPrice, (int)SymbolInfoInteger(TradeSymbol, SYMBOL_DIGITS)),
+             DoubleToString(profit, 2), DoubleToString(swap, 2),
+             DoubleToString(commission, 2), DoubleToString(fee, 2),
+             DoubleToString(profit + swap + commission + fee, 2),
+             EnumToString(reason));
+   FileFlush(handle);
+   FileClose(handle);
+   Print("CSV TRADE EXPORTED: position=", positionId,
+         " net=", DoubleToString(profit + swap + commission + fee, 2));
+}
+
+//+------------------------------------------------------------------+
 void OnTick()
 {
    // Runtime guard in addition to the OnInit lock.
