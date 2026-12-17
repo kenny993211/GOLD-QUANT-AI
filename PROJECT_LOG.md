@@ -203,3 +203,14 @@
 - CSV is written when a closing deal is received. Partial closes are recorded as separate closing-deal rows.
 - GitHub create commit: `3aa717753e83a2b5901b845df2a8a9bf46c1a8c9`.
 - Status: source uploaded; NOT compiled or backtested by the assistant. User must compile with F7 first, then run a like-for-like Strategy Tester test. After the test, retrieve the CSV from the MT5 shared Common Files folder and upload it for trade-level analysis.
+
+
+## 2026-12-18 — V2 protected backup + V3 BUY EMA200 slope experiment
+- User identified the current V2 file as the strongest version so far and requested a backup before further changes.
+- Exact backup created: `GOLD_1000usdbackup_EMA200_BUY_TEST_v2_CSV_RR17_SL15_BACKUP.mq5`. It is a byte-for-byte copy of `GOLD_1000usdbackup_EMA200_BUY_TEST_v2_CSV_RR17_SL15.mq5`; the working V2 source was not modified.
+- New independent experiment: `GOLD_1000usdbackup_EMA200_BUY_TEST_v3_BUY_SLOPE.mq5`, derived from V2.
+- V3's only strategy change is BUY-only: in addition to the existing completed-candle close above EMA200 condition, require EMA200 on completed bar 1 to be greater than EMA200 on completed bar 6 (`trend[1] > trend[6]`), i.e. EMA200 rising over the five-bar interval. SELL signal conditions are unchanged.
+- V3 retains USD 15 planned risk, RR 1:1.7, ATR14 x 1.5 stop distance, USD 40 daily loss limit, GOLD.c# symbol lock, max 1 open position, max 20 entries/day, spread guard, and other V2 execution controls.
+- CSV output is separated from V2: V3 writes to `Common\\Files\\GQAI_EMA200_BUY_TEST_V3.csv`; V2 continues to use `GQAI_EMA200_BUY_TEST_V2.csv`.
+- GitHub backup commit: `46ed2e6c06e2a4957d128865c17f0880e1c18ebd`; V3 commit: `e9b2735cc8f9496d0f8b3d3c8411354fc67613f3`.
+- Status: files uploaded and source-level replacement checks passed. Neither V2 nor V3 has been compiled or backtested by the assistant. Compile V3 with F7 first; if clean, run the exact same Strategy Tester settings/date range/deposit/model/spread as V2. Compare V2 vs V3 trade count, net profit, PF, expected payoff, max equity DD, and BUY-only results. Keep V2 backup as the rollback version; do not overwrite it.
