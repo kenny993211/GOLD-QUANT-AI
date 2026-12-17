@@ -511,6 +511,36 @@ double GetOwnFloatingPL()
 }
 
 //+------------------------------------------------------------------+
+int GetTodayConsecutiveLosses()
+{
+   if(!HistorySelect(TodayStart(), TimeCurrent()))
+      return 0;
+
+   int consecutive = 0;
+   for(int i = HistoryDealsTotal() - 1; i >= 0; i--)
+   {
+      ulong ticket = HistoryDealGetTicket(i);
+      if(ticket == 0) continue;
+      if(HistoryDealGetString(ticket, DEAL_SYMBOL) != TradeSymbol) continue;
+      if((long)HistoryDealGetInteger(ticket, DEAL_MAGIC) != InpMagicNumber) continue;
+
+      ENUM_DEAL_ENTRY entry = (ENUM_DEAL_ENTRY)HistoryDealGetInteger(ticket, DEAL_ENTRY);
+      if(entry != DEAL_ENTRY_OUT && entry != DEAL_ENTRY_OUT_BY && entry != DEAL_ENTRY_INOUT)
+         continue;
+
+      double result = HistoryDealGetDouble(ticket, DEAL_PROFIT)
+                    + HistoryDealGetDouble(ticket, DEAL_SWAP)
+                    + HistoryDealGetDouble(ticket, DEAL_COMMISSION)
+                    + HistoryDealGetDouble(ticket, DEAL_FEE);
+      if(result < -0.000001)
+         consecutive++;
+      else
+         break;
+   }
+   return consecutive;
+}
+
+//+------------------------------------------------------------------+
 int GetTodayEntryCount()
 {
    if(!HistorySelect(TodayStart(), TimeCurrent()))
